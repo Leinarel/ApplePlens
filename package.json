@@ -1,0 +1,12 @@
+{
+  "name": "pint",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Pint, aplikasi inspirasi visual versi static dengan Supabase.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/core.test.js"
+  }
+}

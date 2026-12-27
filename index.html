@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="description" content="Pint, aplikasi inspirasi visual untuk menyimpan, membuat, dan menjelajahi ide.">
+<meta name="theme-color" content="#000000">
+<title>Pint</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23000'/%3E%3Ccircle cx='12' cy='10' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=Caveat:wght@500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,800;1,500;1,800&amp;display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="top-left" id="topLeft"></div>
+  <div class="top-center" id="topCenter"></div>
+  <div class="top-right" id="topActions"></div>
+</header>
+<main class="view" id="view" tabindex="-1"></main>
+<nav class="tabbar" aria-label="Navigasi utama">
+  <a class="tab" href="#/" data-tab="beranda"><span data-icon="home"></span><span>Beranda</span></a>
+  <a class="tab" href="#/cari" data-tab="cari"><span data-icon="search"></span><span>Cari</span></a>
+  <button class="tab" type="button" id="tabBuat"><span data-icon="plus"></span><span>Buat</span></button>
+  <a class="tab" href="#/kotak" data-tab="kotak"><span data-icon="chat"></span><span>Kotak</span></a>
+  <a class="tab" href="#/disimpan" data-tab="disimpan"><span data-icon="user"></span><span>Disimpan</span></a>
+</nav>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="sheetClose" type="button" aria-label="Tutup" data-icon="close"></button>
+    <h2 id="sheetTitle"></h2>
+    <span></span>
+  </header>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
