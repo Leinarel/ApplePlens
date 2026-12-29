@@ -1374,7 +1374,8 @@ a.board {
 }
 
 .search-banner {
-  margin: 20px 14px 28px;
+  width: min(520px, calc(100% - 28px));
+  margin: 20px auto 28px;
   overflow: hidden;
   border-radius: 20px;
   background: var(--soft);
@@ -1386,13 +1387,8 @@ a.board {
   max-height: 420px;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-}
-
-.search-banner-link {
-  display: block;
-  padding: 10px 14px;
-  text-align: center;
-  color: inherit;
+  pointer-events: none;
+  user-select: none;
 }
 
 .chips.recent {
