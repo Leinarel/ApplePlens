@@ -31,7 +31,7 @@ function newApi(config = DEMO_LIMIT) {
 
 const call = (api, method, path, body, token = null) => api.handle({ method, path, body, token, ip: "test" });
 
-test("profil memakai media tersimpan dari sesi saat respons profil kosong", () => {
+test("profil memakai media dari sesi agar sama dengan avatar di bagian lain", () => {
   const profile = profileWithCachedMedia(
     { name: "Liya", avatar_url: null, avatar_kind: null, banner_url: null, banner_kind: null },
     { avatar_url: "foto.png", avatar_kind: "image", banner_url: "banner.mp4", banner_kind: "video" },
@@ -42,11 +42,11 @@ test("profil memakai media tersimpan dari sesi saat respons profil kosong", () =
   assert.equal(profile.banner_kind, "video");
 
   const refreshed = profileWithCachedMedia(
-    { avatar_url: "avatar.png", avatar_kind: null },
-    { avatar_url: "old-avatar.mp4", avatar_kind: "video" },
+    { avatar_url: "avatar.png", avatar_kind: "image" },
+    { avatar_url: "avatar.mp4", avatar_kind: "video" },
   );
-  assert.equal(refreshed.avatar_url, "avatar.png");
-  assert.equal(refreshed.avatar_kind, null);
+  assert.equal(refreshed.avatar_url, "avatar.mp4");
+  assert.equal(refreshed.avatar_kind, "video");
 });
 
 async function account(api, username) {

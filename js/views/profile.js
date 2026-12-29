@@ -8,10 +8,10 @@ let tab = "dibuat";
 export function profileWithCachedMedia(user, cachedUser) {
   return {
     ...user,
-    avatar_url: user.avatar_url || cachedUser?.avatar_url || null,
-    avatar_kind: user.avatar_url ? user.avatar_kind || null : cachedUser?.avatar_kind || null,
-    banner_url: user.banner_url || cachedUser?.banner_url || null,
-    banner_kind: user.banner_url ? user.banner_kind || null : cachedUser?.banner_kind || null,
+    avatar_url: cachedUser?.avatar_url || user.avatar_url || null,
+    avatar_kind: cachedUser?.avatar_url ? cachedUser.avatar_kind || null : user.avatar_kind || null,
+    banner_url: cachedUser?.banner_url || user.banner_url || null,
+    banner_kind: cachedUser?.banner_url ? cachedUser.banner_kind || null : user.banner_kind || null,
   };
 }
 

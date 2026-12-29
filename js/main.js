@@ -10,7 +10,7 @@ import { viewBoard } from "./views/board.js";
 import { viewPin } from "./views/pin.js";
 import { openPinActions } from "./views/pin-actions.js";
 import { viewUser } from "./views/user.js";
-import { viewProfile } from "./views/profile.js?v=20261229-1537";
+import { viewProfile } from "./views/profile.js?v=20261229-1545";
 import { viewAccount } from "./views/account.js";
 import { openCreateSheet } from "./views/create.js";
 
