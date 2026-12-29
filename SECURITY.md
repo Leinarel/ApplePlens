@@ -18,12 +18,12 @@
 
 - Semua data pengguna ditampilkan lewat textContent, bukan innerHTML. Tidak ada HTML dari masukan pengguna yang dirender.
 - Tautan dari pengguna diperiksa dengan safeHref sebelum dipakai. Hanya skema http dan https yang diizinkan.
-- Content-Security-Policy di index.html membatasi skrip hanya dari domain yang sama, memblokir objek, base URI, dan form ke luar, dan hanya mengizinkan Supabase sebagai sumber data.
+- Content-Security-Policy di index.html membatasi skrip hanya dari domain yang sama, memblokir objek, base URI, dan form ke luar, serta membatasi media jarak jauh ke Supabase dan host video banner.
 - Nilai filter REST dikirim lewat URLSearchParams, sehingga karakter khusus tidak mengubah struktur permintaan.
 
 ## Hal yang perlu diketahui
 
-- Sesi Supabase disimpan di localStorage agar tetap masuk setelah halaman dimuat ulang. Risikonya: skrip yang berhasil disisipkan bisa membaca sesi itu. Karena itu CSP dan aturan render aman wajib dijaga.
+- Sesi Supabase disimpan di localStorage agar tetap masuk setelah halaman dimuat ulang. Akun tersimpan untuk fitur berganti akun juga menyimpan sesi di perangkat. Risikonya: skrip yang berhasil disisipkan bisa membaca sesi itu. Karena itu CSP dan aturan render aman wajib dijaga.
 - Kolom profil (nama, nama pengguna, bio, serta tautan foto dan banner) tetap bisa dibaca lewat API publik, seperti di kebanyakan layanan. Aplikasi menyembunyikan konten akun privat, tetapi siapa pun yang memakai kunci publik secara langsung masih bisa membaca kolom profil. Jangan menaruh data rahasia di profil.
 - Mengganti kata sandi belum mencabut sesi di perangkat lain. Atur masa berlaku sesi di pengaturan Supabase Auth sesuai kebutuhan.
 - Pembatas laju login memakai pengaturan bawaan Supabase Auth.

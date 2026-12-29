@@ -88,6 +88,14 @@ const ctx = {
     if (location.hash !== "#/") location.hash = "#/";
     render();
   },
+  async addAccount() {
+    api.addAccount();
+    forget();
+  },
+  async switchAccount(id) {
+    const user = await api.switchAccount(id);
+    ctx.signedIn({ user });
+  },
   async logout() {
     await api.call("POST", "/auth/logout").catch(() => undefined);
     forget();

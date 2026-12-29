@@ -16,6 +16,7 @@ import {
 } from "./shared/rules.js";
 
 const SESSION_KEY = "pint-sesi";
+const ACCOUNTS_KEY = "pint-akun-sesi";
 const EMAIL_DOMAIN = "pint.local";
 const HEAD_BYTES = 16;
 const PAGE_SIZE = 1000;
@@ -100,6 +101,40 @@ export function createSupabaseBackend(config, deps = {}) {
     }
   };
 
+  const readAccounts = () => {
+    try {
+      const raw = store ? store.getItem(ACCOUNTS_KEY) : null;
+      const accounts = raw ? JSON.parse(raw) : [];
+      return Array.isArray(accounts) ? accounts : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeAccounts = (accounts) => {
+    try {
+      if (store) store.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    } catch {
+      return undefined;
+    }
+    return undefined;
+  };
+
+  function rememberAccount(session, user) {
+    const accounts = readAccounts().filter((account) => account.user_id !== user.id);
+    accounts.push({
+      user_id: user.id,
+      username: user.username,
+      name: user.name,
+      ...session,
+    });
+    writeAccounts(accounts);
+  }
+
+  function removeAccount(userId) {
+    writeAccounts(readAccounts().filter((account) => account.user_id !== userId));
+  }
+
   const writeSession = (session) => {
     try {
       if (store) store.setItem(SESSION_KEY, JSON.stringify(session));
@@ -117,6 +152,43 @@ export function createSupabaseBackend(config, deps = {}) {
     }
     return undefined;
   };
+
+  async function switchAccount(userId) {
+    const saved = readAccounts().find((account) => account.user_id === userId);
+    if (!saved) throw unauthorized();
+    const previous = readSession();
+    writeSession(saved);
+    try {
+      if (!(await currentUserId())) {
+        removeAccount(userId);
+        throw unauthorized();
+      }
+      return core.publicUser(await userRow(userId));
+    } catch (err) {
+      if (previous) writeSession(previous);
+      else clearSession();
+      throw err;
+    }
+  }
+
+  function rememberCurrentAccount(user) {
+    const session = readSession();
+    if (session && user) rememberAccount(session, user);
+  }
+
+  function addAccount() {
+    clearSession();
+  }
+
+  function listAccounts() {
+    const activeId = readSession()?.user_id;
+    return readAccounts().map(({ user_id, username, name }) => ({
+      id: user_id,
+      username,
+      name,
+      active: user_id === activeId,
+    }));
+  }
 
   async function authRequest(path, { method = "POST", body, token } = {}) {
     const headers = { apikey: anon, Accept: "application/json" };
@@ -147,6 +219,11 @@ export function createSupabaseBackend(config, deps = {}) {
       expires_at: clock() + Number(data.expires_in || 3600) * 1000,
       user_id: data.user.id,
     };
+    const saved = readAccounts();
+    const existing = saved.find((account) => account.user_id === session.user_id);
+    if (existing) {
+      writeAccounts(saved.map((account) => account.user_id === session.user_id ? { ...account, ...session } : account));
+    }
     writeSession(session);
     return session;
   }
@@ -389,6 +466,7 @@ export function createSupabaseBackend(config, deps = {}) {
     }
     const session = saveSession(data);
     const row = await userRow(session.user_id);
+    rememberAccount(session, row);
     return { user: core.publicUser(row), settings: core.settingsOf(row) };
   }
 
@@ -407,6 +485,7 @@ export function createSupabaseBackend(config, deps = {}) {
     }
     const session = saveSession(data);
     const row = await userRow(session.user_id);
+    rememberAccount(session, row);
     return { user: core.publicUser(row), settings: core.settingsOf(row) };
   }
 
@@ -416,6 +495,7 @@ export function createSupabaseBackend(config, deps = {}) {
       await authRequest("/logout", { token: session.access_token }).catch(() => undefined);
     }
     clearSession();
+    if (session) removeAccount(session.user_id);
     return { ok: true };
   }
 
@@ -484,6 +564,7 @@ export function createSupabaseBackend(config, deps = {}) {
     await profilStore.remove([row.avatar_path, row.banner_path].filter(Boolean));
     await rpc("hapus_akun_saya", await accessToken());
     clearSession();
+    removeAccount(uid);
     return { ok: true };
   }
 
@@ -495,6 +576,10 @@ export function createSupabaseBackend(config, deps = {}) {
     ctx,
     limits: { maxUploadBytes: Number.isFinite(limitBytes) ? limitBytes : null, maxUploadLabel: label },
     currentUserId,
+    listAccounts,
+    switchAccount,
+    rememberCurrentAccount,
+    addAccount,
     register,
     login,
     logout,

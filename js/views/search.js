@@ -25,6 +25,23 @@ export async function viewSearch(ctx, route) {
   });
   const recent = el("div", { class: "chips recent" });
   const results = el("div", { class: "results" });
+  const videoUrl = "https://videotourl.com/videos/1798554527315-d9ee8b77-67de-4f90-a4c2-811eb324c402.mp4";
+  const video = el("video", {
+    controls: true,
+    autoplay: true,
+    muted: true,
+    loop: true,
+    playsinline: true,
+    preload: "metadata",
+    "aria-label": "Video inspirasi",
+  });
+  video.src = videoUrl;
+  const banner = el(
+    "section",
+    { class: "search-banner", "aria-label": "Video inspirasi" },
+    video,
+    el("a", { class: "search-banner-link", href: videoUrl, target: "_blank", rel: "noopener noreferrer", text: "Buka video" }),
+  );
   let seq = 0;
   let timer = 0;
 
@@ -113,5 +130,6 @@ export async function viewSearch(ctx, route) {
     el("form", { class: "search", role: "search", onsubmit: (event) => event.preventDefault() }, icon("search"), input),
     recent,
     results,
+    banner,
   );
 }

@@ -188,6 +188,14 @@ test("masuk menyimpan sesi lalu memakai token untuk mengambil profil", async () 
   assert.equal(JSON.parse(calls[0].body).email, "ujicoba08@pint.local");
   assert.equal(calls[1].headers.Authorization, "Bearer akses-uji");
   assert.equal(await backend.currentUserId(), UID);
+  assert.deepEqual(backend.listAccounts(), [{ id: UID, username: "ujicoba08", name: "Uji Delapan", active: true }]);
+  backend.addAccount();
+  assert.equal(await backend.currentUserId(), null);
+  const switched = await backend.switchAccount(UID);
+  assert.equal(switched.username, "ujicoba08");
+  assert.equal(await backend.currentUserId(), UID);
+  await backend.logout();
+  assert.deepEqual(backend.listAccounts(), []);
 });
 
 test("kata sandi salah menghasilkan pesan masuk yang sama untuk semua kasus", async () => {

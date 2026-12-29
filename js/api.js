@@ -9,6 +9,7 @@ const STORE_NAME = "kv";
 const SNAPSHOT_KEY = "snapshot";
 const LEGACY_KEY = "pint-demo-db";
 const TOKEN_KEY = "pint-demo-token";
+const ACCOUNTS_KEY = "pint-demo-accounts";
 const DEMO_LIMITS = Object.freeze({ maxUploadBytes: DEMO_MAX_BYTES, maxUploadLabel: limitLabel(25) });
 
 export class ApiError extends Error {
@@ -56,6 +57,35 @@ function clearToken() {
     return undefined;
   }
   return undefined;
+}
+
+function demoAccounts() {
+  try {
+    const accounts = JSON.parse(window.localStorage.getItem(ACCOUNTS_KEY) || "[]");
+    return Array.isArray(accounts) ? accounts : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDemoAccounts(accounts) {
+  try {
+    window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    return;
+  }
+}
+
+function rememberDemoAccount(user, token) {
+  if (!user || !token) return;
+  const accounts = demoAccounts().filter((account) => account.id !== user.id);
+  accounts.push({ id: user.id, username: user.username, name: user.name, token });
+  saveDemoAccounts(accounts);
+}
+
+function removeDemoAccount(token) {
+  if (!token) return;
+  saveDemoAccounts(demoAccounts().filter((account) => account.token !== token));
 }
 
 function openDb() {
@@ -143,10 +173,15 @@ function persistDemo() {
 }
 
 async function demoCall(method, path, body) {
+  const token = getToken();
   try {
-    const out = await demo.api.handle({ method, path, body, token: getToken() });
+    const out = await demo.api.handle({ method, path, body, token });
     if (out.token) setToken(out.token);
     if (out.clear) clearToken();
+    if (out.data && out.data.user && ["/me", "/auth/login", "/auth/register"].includes(path)) {
+      rememberDemoAccount(out.data.user, out.token || token);
+    }
+    if (out.clear) removeDemoAccount(token);
     persistDemo();
     return out.data;
   } catch (err) {
@@ -221,6 +256,46 @@ export const api = {
 
   call(method, path, body) {
     return mode === "supabase" ? supabaseCall(method, path, body) : demoCall(method, path, body);
+  },
+
+  async accounts() {
+    if (mode === "supabase") {
+      try {
+        const { user } = await supabaseCall("GET", "/me");
+        backend.rememberCurrentAccount(user);
+      } catch (err) {
+        if (err.status !== 401) throw err;
+      }
+      return backend.listAccounts();
+    }
+    const activeToken = getToken();
+    return demoAccounts().map(({ id, username, name, token }) => ({
+      id,
+      username,
+      name,
+      active: token === activeToken,
+    }));
+  },
+
+  async switchAccount(id) {
+    if (mode === "supabase") return backend.switchAccount(id);
+    const account = demoAccounts().find((entry) => entry.id === id);
+    if (!account) throw new ApiError("Akun tidak ditemukan di perangkat ini.", 404, "NOT_FOUND");
+    const previous = getToken();
+    setToken(account.token);
+    try {
+      const { user } = await demoCall("GET", "/me");
+      return user;
+    } catch (err) {
+      if (previous) setToken(previous);
+      else clearToken();
+      throw err;
+    }
+  },
+
+  addAccount() {
+    if (mode === "supabase") backend.addAccount();
+    else clearToken();
   },
 
   upload(file, meta, onProgress) {

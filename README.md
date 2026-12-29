@@ -14,7 +14,8 @@ Pint adalah aplikasi inspirasi visual bergaya Pinterest dengan tampilan hitam da
 - Profil sendiri dengan banner foto atau video, foto profil dari galeri, bio, dan visibilitas privat.
 - Profil publik: pin pengguna lain, atau pemberitahuan jika akun disembunyikan.
 - Kotak masuk: notifikasi suka dan simpan, serta pengingat pencarian.
-- Akun Anda: edit profil, visibilitas, tema (ikuti sistem, terang, gelap), notifikasi, ekspor data (JSON), hapus akun, ganti kata sandi, dan halaman bantuan.
+- Cari: banner video inspirasi di bawah hasil dan ide-ide yang disarankan.
+- Akun Anda: beralih dan menambahkan akun di perangkat, edit profil, visibilitas, tema (ikuti sistem, terang, gelap), notifikasi, ekspor data (JSON), hapus akun, ganti kata sandi, dan halaman bantuan.
 - Animasi saat scroll, dan menghormati pengaturan "kurangi gerakan" di perangkat.
 
 ## Struktur

@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { el, icon, openSheet, themePref } from "../ui.js";
+import { el, icon, openSheet, themePref, toast } from "../ui.js";
 import { avatarNode, group, infoRow, navRow, switchRow } from "../widgets.js";
 import { HELP_PAGES } from "../content.js";
 import { helpBody, notifBody, passwordBody, privacyBody, profileFormBody, themeBody } from "./account-sheets.js";
@@ -7,7 +7,7 @@ import { helpBody, notifBody, passwordBody, privacyBody, profileFormBody, themeB
 const HELP_ORDER = ["bantuan", "syarat", "privasi", "tentang"];
 
 export async function viewAccount(ctx) {
-  const { user, settings } = await api.call("GET", "/me");
+  const [{ user, settings }, accounts] = await Promise.all([api.call("GET", "/me"), api.accounts()]);
   ctx.topbar({ title: "Akun Anda", left: ctx.back("#/disimpan") });
   const pref = themePref();
   const themeText = pref === "dark" ? "Gelap" : pref === "light" ? "Terang" : "Ikuti sistem";
@@ -39,6 +39,18 @@ export async function viewAccount(ctx) {
     group("Aplikasi"),
     infoRow("Mode aplikasi", api.mode === "supabase" ? "Terhubung ke Supabase" : "Mode demo: data di browser ini"),
     group("Sesi"),
-    navRow("Keluar", "Keluar dari perangkat ini", () => ctx.logout(), icon("logout")),
+    navRow("Hapus akun", "Hapus akun ini beserta semua datanya", () => openSheet("Privasi dan data", privacyBody(ctx)), icon("trash")),
+    navRow("Keluar akun", "Keluar dari akun ini di perangkat", () => ctx.logout(), icon("logout")),
+    navRow("Tambahkan akun", "Masuk atau buat akun lain di perangkat ini", () => ctx.addAccount(), icon("plus")),
+    ...(accounts.some((account) => !account.active) ? [group("Beralih akun")] : []),
+    ...accounts.filter((account) => !account.active).map((account) =>
+      navRow(`@${account.username}`, account.name, async () => {
+        try {
+          await ctx.switchAccount(account.id);
+        } catch (err) {
+          toast(err.message);
+        }
+      }, avatarNode(account)),
+    ),
   );
 }

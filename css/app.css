@@ -1373,6 +1373,28 @@ a.board {
   min-height: 40px;
 }
 
+.search-banner {
+  margin: 20px 14px 28px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--soft);
+}
+
+.search-banner video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.search-banner-link {
+  display: block;
+  padding: 10px 14px;
+  text-align: center;
+  color: inherit;
+}
+
 .chips.recent {
   padding-top: 0;
 }
