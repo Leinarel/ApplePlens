@@ -1,12 +1,23 @@
 import { api } from "../api.js";
 import { el, icon, masonry, openSheet, reveal, toast } from "../ui.js";
-import { avatarNode, coverNode, emptyState, segTabs } from "../widgets.js";
+import { avatarNode, coverNode, emptyState, segTabs } from "../widgets.js?v=20261229-1537";
 import { profileFormBody } from "./account-sheets.js";
 
 let tab = "dibuat";
 
+export function profileWithCachedMedia(user, cachedUser) {
+  return {
+    ...user,
+    avatar_url: user.avatar_url || cachedUser?.avatar_url || null,
+    avatar_kind: user.avatar_url ? user.avatar_kind || null : cachedUser?.avatar_kind || null,
+    banner_url: user.banner_url || cachedUser?.banner_url || null,
+    banner_kind: user.banner_url ? user.banner_kind || null : cachedUser?.banner_kind || null,
+  };
+}
+
 export async function viewProfile(ctx) {
   const [{ user }, mine, saved] = await Promise.all([api.call("GET", "/me"), api.call("GET", "/me/pins"), api.call("GET", "/saved")]);
+  const profileUser = profileWithCachedMedia(user, ctx.user);
   const share = el("button", { class: "icon-btn", type: "button", "aria-label": "Salin tautan profil" }, icon("share"));
   share.addEventListener("click", async () => {
     try {
@@ -47,7 +58,7 @@ export async function viewProfile(ctx) {
   editBtn.addEventListener("click", () =>
     openSheet(
       "Edit profil",
-      profileFormBody(user, (next) => {
+      profileFormBody(profileUser, (next) => {
         ctx.setUser(next);
         ctx.refresh();
       }),
@@ -60,11 +71,11 @@ export async function viewProfile(ctx) {
     el(
       "header",
       { class: "profile-hero reveal" },
-      coverNode(user),
+      coverNode(profileUser),
       el(
         "div",
         { class: "profile-id" },
-        avatarNode(user, "xl ring"),
+        avatarNode(profileUser, "xl ring"),
         el(
           "div",
           { class: "profile-copy" },

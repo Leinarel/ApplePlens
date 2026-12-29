@@ -4,6 +4,7 @@ import { createApi } from "../js/shared/api.js";
 import { createMemoryStorage, createMemoryStore } from "../js/shared/store-memory.js";
 import { createSupabaseBackend } from "../js/backend-supabase.js";
 import { limitLabel, mediaMatches, mediaTypesFor, sniffMedia } from "../js/shared/rules.js";
+import { profileWithCachedMedia } from "../js/views/profile.js";
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const DEMO_LIMIT = { maxUploadBytes: 25 * 1024 * 1024, maxUploadLabel: "25 MB" };
@@ -29,6 +30,24 @@ function newApi(config = DEMO_LIMIT) {
 }
 
 const call = (api, method, path, body, token = null) => api.handle({ method, path, body, token, ip: "test" });
+
+test("profil memakai media tersimpan dari sesi saat respons profil kosong", () => {
+  const profile = profileWithCachedMedia(
+    { name: "Liya", avatar_url: null, avatar_kind: null, banner_url: null, banner_kind: null },
+    { avatar_url: "foto.png", avatar_kind: "image", banner_url: "banner.mp4", banner_kind: "video" },
+  );
+  assert.equal(profile.avatar_url, "foto.png");
+  assert.equal(profile.avatar_kind, "image");
+  assert.equal(profile.banner_url, "banner.mp4");
+  assert.equal(profile.banner_kind, "video");
+
+  const refreshed = profileWithCachedMedia(
+    { avatar_url: "avatar.png", avatar_kind: null },
+    { avatar_url: "old-avatar.mp4", avatar_kind: "video" },
+  );
+  assert.equal(refreshed.avatar_url, "avatar.png");
+  assert.equal(refreshed.avatar_kind, null);
+});
 
 async function account(api, username) {
   const out = await call(api, "POST", "/auth/register", { name: "Pengguna Uji", username, password: "rahasia123" });
