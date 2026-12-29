@@ -36,38 +36,11 @@ export async function viewSearch(ctx, route) {
   });
   video.muted = true;
   video.volume = 0;
-  const progress = el("input", {
-    class: "search-banner-progress",
-    type: "range",
-    min: "0",
-    max: "1000",
-    step: "1",
-    value: "0",
-    "aria-label": "Posisi video",
-  });
-  let seeking = false;
-  const updateTimeline = () => {
-    const duration = video.duration;
-    if (!Number.isFinite(duration) || duration <= 0) return;
-    if (!seeking) progress.value = String(Math.round((video.currentTime / duration) * 1000));
-  };
-  video.addEventListener("loadedmetadata", updateTimeline);
-  video.addEventListener("timeupdate", updateTimeline);
-  progress.addEventListener("pointerdown", () => { seeking = true; });
-  progress.addEventListener("pointerup", () => { seeking = false; });
-  progress.addEventListener("input", () => {
-    if (Number.isFinite(video.duration) && video.duration > 0) {
-      video.currentTime = video.duration * (Number(progress.value) / 1000);
-      updateTimeline();
-    }
-  });
-  progress.addEventListener("change", () => { seeking = false; });
   video.src = videoUrl;
   const banner = el(
     "section",
     { class: "search-banner", "aria-label": "Video inspirasi" },
     video,
-    el("div", { class: "search-banner-timeline" }, progress),
   );
   banner.addEventListener("contextmenu", (event) => event.preventDefault());
   let seq = 0;
