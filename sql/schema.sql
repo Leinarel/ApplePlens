@@ -8,11 +8,15 @@ create table if not exists public.users (
   notify_simpan boolean not null default true,
   avatar_url text,
   avatar_path text,
+  avatar_kind text check (avatar_kind in ('image', 'video')),
   banner_url text,
   banner_path text,
   banner_kind text check (banner_kind in ('image', 'video')),
   created_at timestamptz not null default now()
 );
+
+alter table public.users
+  add column if not exists avatar_kind text check (avatar_kind in ('image', 'video'));
 
 create table if not exists public.pins (
   id uuid primary key default gen_random_uuid(),
@@ -203,13 +207,31 @@ create policy "notifikasi dihapus" on public.notifications for delete
 create policy "riwayat pencarian milik sendiri" on public.searches for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('pin-media', 'pin-media', true, 85899345920)
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'pin-media',
+  'pin-media',
+  true,
+  null,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
 
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('profil-media', 'profil-media', true, 85899345920)
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'profil-media',
+  'profil-media',
+  true,
+  null,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
 
 create policy "unggah pin oleh pemilik" on storage.objects for insert to authenticated
   with check (bucket_id = 'pin-media' and (storage.foldername(name))[1] = auth.uid()::text);

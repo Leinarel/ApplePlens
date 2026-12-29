@@ -47,6 +47,7 @@ export const publicUser = (user) => ({
   is_private: user.is_private,
   created_at: user.created_at,
   avatar_url: user.avatar_url || null,
+  avatar_kind: user.avatar_kind || null,
   banner_url: user.banner_url || null,
   banner_kind: user.banner_kind || null,
 });
@@ -724,13 +725,13 @@ export async function registerPinUpload(ctx, userId, input, upload) {
 }
 
 const MEDIA_MESSAGES = {
-  avatar: "Foto profil harus JPG, PNG, WEBP, atau GIF.",
+  avatar: "Foto profil harus berupa foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM).",
   banner: "Banner harus berupa foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM).",
 };
 
 export const mediaMessage = (kind) => MEDIA_MESSAGES[kind] || "Berkas tidak didukung.";
 
-const stripMedia = (user) => ({ ...user, avatar_url: null, banner_url: null, banner_kind: null });
+const stripMedia = (user) => ({ ...user, avatar_url: null, avatar_kind: null, banner_url: null, banner_kind: null });
 
 async function removeMediaFiles(ctx, paths) {
   const list = paths.filter(Boolean);
@@ -750,7 +751,7 @@ function mediaPath(userId, kind, mime, id) {
 export async function attachProfileMedia(ctx, userId, { kind, mime, path, url }) {
   const user = await requireUser(ctx, userId);
   const patch = kind === "avatar"
-    ? { avatar_url: url, avatar_path: path }
+    ? { avatar_url: url, avatar_path: path, avatar_kind: mime.startsWith("video/") ? "video" : "image" }
     : { banner_url: url, banner_path: path, banner_kind: mime.startsWith("video/") ? "video" : "image" };
   let rows;
   try {
@@ -796,7 +797,7 @@ export async function clearProfileMedia(ctx, userId, input) {
   const kind = oneOf(input.kind, MEDIA_KINDS, "Jenis media");
   const user = await requireUser(ctx, userId);
   const patch = kind === "avatar"
-    ? { avatar_url: null, avatar_path: null }
+    ? { avatar_url: null, avatar_path: null, avatar_kind: null }
     : { banner_url: null, banner_path: null, banner_kind: null };
   const [updated] = await ctx.db.update("users", { id: userId }, patch);
   if (!updated) throw unauthorized();

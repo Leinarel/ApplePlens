@@ -132,8 +132,8 @@ function limitNote() {
 function mediaPicker(kind, user, onChange) {
   const isAvatar = kind === "avatar";
   const title = isAvatar ? "Foto profil" : "Banner";
-  const hint = isAvatar ? "JPG, PNG, WEBP, atau GIF" : "Foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM)";
-  const allowed = isAvatar ? IMAGE_MIME : IMAGE_MIME.concat(VIDEO_MIME);
+  const hint = "Foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM)";
+  const allowed = IMAGE_MIME.concat(VIDEO_MIME);
   const state = { current: user };
   const preview = el("div", { class: isAvatar ? "media-preview round" : "media-preview wide" });
   const note = el("p", { class: "media-note mono", text: `${hint} · ${limitNote()}` });
@@ -174,9 +174,7 @@ function mediaPicker(kind, user, onChange) {
 
   const problemOf = (file) => {
     if (!allowed.includes(file.type)) {
-      return isAvatar
-        ? "Foto profil harus JPG, PNG, WEBP, atau GIF."
-        : "Banner harus berupa foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM).";
+      return "Berkas harus berupa foto (JPG, PNG, WEBP, GIF) atau video (MP4, MOV, WEBM).";
     }
     const max = api.limits.maxUploadBytes;
     if (max && file.size > max) return `Ukuran berkas maksimal ${api.limits.maxUploadLabel}.`;

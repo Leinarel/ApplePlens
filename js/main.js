@@ -3,7 +3,7 @@ import { $, $$, applyTheme, closeSheet, el, icon, reveal, sheetOpen } from "./ui
 import { errorNode, loadingNode } from "./widgets.js";
 import { viewAuth } from "./views/auth.js";
 import { viewFeed } from "./views/feed.js";
-import { viewSearch } from "./views/search.js";
+import { viewSearch } from "./views/search.js?v=20261229-1507";
 import { viewInbox } from "./views/inbox.js";
 import { viewSaved } from "./views/saved.js";
 import { viewBoard } from "./views/board.js";

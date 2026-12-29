@@ -105,7 +105,7 @@ export function sniffImage(bytes) {
 }
 
 export function mediaTypesFor(kind) {
-  return kind === "avatar" ? IMAGE_TYPES : BANNER_TYPES;
+  return MEDIA_KINDS.includes(kind) ? BANNER_TYPES : {};
 }
 
 export function sniffMedia(bytes) {

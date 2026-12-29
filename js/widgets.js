@@ -140,6 +140,23 @@ export function avatarNode(user, size = "") {
   const className = size ? `avatar ${size}` : "avatar";
   const holder = el("span", { class: className });
   if (user && user.avatar_url) {
+    if (user.avatar_kind === "video") {
+      const video = el("video", {
+        class: "avatar-media",
+        src: user.avatar_url,
+        autoplay: true,
+        loop: true,
+        muted: true,
+        playsinline: true,
+        preload: "metadata",
+        "aria-hidden": "true",
+      });
+      video.muted = true;
+      video.volume = 0;
+      video.addEventListener("error", () => holder.replaceChildren(document.createTextNode(initialOf(user))));
+      holder.append(video);
+      return holder;
+    }
     const img = el("img", { src: user.avatar_url, alt: "", loading: "lazy", decoding: "async" });
     img.addEventListener("error", () => holder.replaceChildren(document.createTextNode(initialOf(user))));
     holder.append(img);
@@ -154,6 +171,7 @@ export function coverNode(user, className = "cover") {
   if (user && user.banner_url && user.banner_kind === "video") {
     const video = el("video", { class: "cover-media", src: user.banner_url, loop: true, playsinline: true, preload: "metadata" });
     video.muted = true;
+    video.volume = 0;
     const toggle = el("button", { class: "cover-toggle", type: "button", "aria-label": "Jeda video", text: "Jeda" });
     const setPlaying = (playing) => {
       toggle.textContent = playing ? "Jeda" : "Putar";

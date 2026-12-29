@@ -3,5 +3,5 @@ export const CONFIG = Object.freeze({
   supabaseAnonKey: "",
   pinBucket: "pin-media",
   profilBucket: "profil-media",
-  maxUploadMb: 81920,
+  maxUploadMb: 0,
 });

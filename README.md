@@ -11,10 +11,10 @@ Pint adalah aplikasi inspirasi visual bergaya Pinterest dengan tampilan hitam da
 - Halaman pin dengan menu "•••": suka, simpan ke papan, bagikan, unduh gambar, lihat profil pembuat, dan hapus pin sendiri.
 - Papan dan kolase (maksimal 9 pin per kolase).
 - Disimpan: tab Pin, Papan, dan Kolase, dengan kolom pencarian.
-- Profil sendiri dengan banner foto atau video, foto profil dari galeri, bio, dan visibilitas privat.
+- Profil sendiri dengan foto atau video untuk foto profil dan banner, bio, serta visibilitas privat.
 - Profil publik: pin pengguna lain, atau pemberitahuan jika akun disembunyikan.
 - Kotak masuk: notifikasi suka dan simpan, serta pengingat pencarian.
-- Cari: banner video inspirasi di bawah hasil dan ide-ide yang disarankan.
+- Cari: banner video inspirasi tepat di bawah kolom cari, sebelum kategori ide.
 - Akun Anda: beralih dan menambahkan akun di perangkat, edit profil, visibilitas, tema (ikuti sistem, terang, gelap), notifikasi, ekspor data (JSON), hapus akun, ganti kata sandi, dan halaman bantuan.
 - Animasi saat scroll, dan menghormati pengaturan "kurangi gerakan" di perangkat.
 
@@ -52,22 +52,30 @@ Lalu buka http://localhost:8080. Mode demo aktif selama js/config.js belum diisi
 
        supabaseUrl: "https://xxxx.supabase.co",
        supabaseAnonKey: "kunci-anon-publik-anda",
+       maxUploadMb: 0,
 
 6. Unggah seluruh folder ke hosting statis (Netlify, Vercel, Cloudflare Pages, atau GitHub Pages). Tidak perlu server.
 
 Hanya kunci publik (anon) yang boleh masuk ke browser. Kunci service_role tidak boleh dipasang di kode klien mana pun.
 
-## Batas unggah
+## Ukuran dan jenis media
 
-Batas default 80 GB per berkas, diatur di dua tempat dan harus sama: maxUploadMb di js/config.js (81920) dan file_size_limit di sql/schema.sql (85899345920 byte).
+Untuk menghapus batas ukuran yang dikonfigurasi Pint, isi `maxUploadMb` dengan `0` di `js/config.js` dan jalankan SQL ini di Supabase SQL Editor:
 
-Untuk tanpa batas dari aplikasi, isi maxUploadMb dengan 0 di js/config.js, lalu jalankan di SQL Editor:
+    alter table public.users
+      add column if not exists avatar_kind text check (avatar_kind in ('image', 'video'));
 
-    update storage.buckets set file_size_limit = null where id in ('pin-media', 'profil-media');
+    update storage.buckets
+    set file_size_limit = null,
+        allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm']
+    where id = 'profil-media';
 
-Batas nyata tetap mengikuti paket Supabase Anda, karena Supabase membatasi ukuran berkas per paket. Cek angka terbarunya di dokumentasi Supabase Storage.
+    update storage.buckets
+    set file_size_limit = null,
+        allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    where id = 'pin-media';
 
-Foto dan video diunggah langsung dari browser ke Supabase Storage dengan indikator progres, sehingga berkas besar tidak dimuat seluruhnya ke memori. Video banner sebaiknya MP4 (H.264) agar bisa diputar di semua browser.
+Foto dan video profil maupun banner mendukung JPG, PNG, WEBP, GIF, MP4, MOV, dan WEBM. Batas maksimum paket Supabase dan kuota penyimpanan tetap berlaku; `NULL` menghapus batas bucket buatan aplikasi, bukan batas layanan Supabase. Mode demo lokal tetap dibatasi 25 MB per berkas karena data disimpan di browser.
 
 ## Pengujian
 

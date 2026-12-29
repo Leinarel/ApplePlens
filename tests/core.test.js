@@ -66,7 +66,7 @@ test("deteksi media dari isi berkas, bukan dari nama", () => {
   assert.equal(sniffMedia(Buffer.from("teks biasa tanpa tanda pengenal")), null);
   assert.equal(mediaMatches("video/mp4", "video/quicktime"), true);
   assert.equal(mediaMatches("video/mp4", "image/png"), false);
-  assert.equal(mediaTypesFor("avatar")["video/mp4"], undefined);
+  assert.equal(mediaTypesFor("avatar")["video/mp4"], "mp4");
   assert.equal(mediaTypesFor("banner")["video/mp4"], "mp4");
 });
 
@@ -97,20 +97,24 @@ test("foto profil dan banner video bisa diganti lalu dihapus", async () => {
   const { token } = await account(api, "ujicoba03");
   const avatar = await call(api, "POST", "/me/media/avatar", { mime: "image/png", data: PNG }, token);
   assert.match(avatar.data.user.avatar_url, /^data:image\/png;base64,/);
+  const avatarVideo = await call(api, "POST", "/me/media/avatar", { mime: "video/mp4", data: mp4Base64() }, token);
+  assert.equal(avatarVideo.data.user.avatar_kind, "video");
   const banner = await call(api, "POST", "/me/media/banner", { mime: "video/mp4", data: mp4Base64() }, token);
   assert.equal(banner.data.user.banner_kind, "video");
   const me = await call(api, "GET", "/me", undefined, token);
   assert.ok(me.data.user.avatar_url && me.data.user.banner_url);
+  assert.equal(me.data.user.avatar_kind, "video");
   const cleared = await call(api, "DELETE", "/me/media/banner", undefined, token);
   assert.equal(cleared.data.user.banner_url, null);
   assert.equal(cleared.data.user.banner_kind, null);
+  assert.equal(cleared.data.user.avatar_kind, "video");
   assert.ok(cleared.data.user.avatar_url);
 });
 
 test("tipe media yang tidak cocok dengan isi ditolak", async () => {
   const api = newApi();
   const { token } = await account(api, "ujicoba04");
-  await assert.rejects(call(api, "POST", "/me/media/avatar", { mime: "video/mp4", data: mp4Base64() }, token), (err) => err.status === 400);
+  await assert.rejects(call(api, "POST", "/me/media/avatar", { mime: "video/mp4", data: PNG }, token), (err) => err.status === 400);
   await assert.rejects(call(api, "POST", "/me/media/banner", { mime: "image/png", data: mp4Base64() }, token), (err) => err.status === 400);
 });
 
@@ -212,7 +216,7 @@ test("kata sandi salah menghasilkan pesan masuk yang sama untuk semua kasus", as
   );
 });
 
-test("unggah banner video ke Storage lalu mencatat berkasnya di profil", async () => {
+test("unggah video foto profil dan banner lalu mencatat jenis media", async () => {
   const row = {
     id: UID,
     username: "ujicoba09",
@@ -241,11 +245,17 @@ test("unggah banner video ke Storage lalu mencatat berkasnya di profil", async (
   };
   const store = sessionStore({ access_token: "akses-uji", refresh_token: "segar", expires_at: 9e15, user_id: UID });
   const backend = createSupabaseBackend(SUPABASE, { fetchImpl, store, transfer, clock: () => 1000 });
+  const avatarFile = new File([mp4Bytes(2048)], "avatar.mp4", { type: "video/mp4" });
+  const avatar = await backend.uploadMedia("avatar", avatarFile);
+  assert.equal(avatar.user.avatar_kind, "video");
+  assert.match(uploads[0].url, /\/storage\/v1\/object\/profil-media\/33333333-3333-3333-3333-333333333333\/avatar-[0-9a-f-]+\.mp4$/);
+  const avatarPatch = calls.find((entry) => entry.method === "PATCH");
+  assert.equal(JSON.parse(avatarPatch.body).avatar_kind, "video");
   const file = new File([mp4Bytes(2048)], "banner.mp4", { type: "video/mp4" });
   const out = await backend.uploadMedia("banner", file);
   assert.equal(out.user.banner_kind, "video");
-  assert.match(uploads[0].url, /\/storage\/v1\/object\/profil-media\/33333333-3333-3333-3333-333333333333\/banner-[0-9a-f-]+\.mp4$/);
-  assert.equal(uploads[0].contentType, "video/mp4");
-  const patch = calls.find((entry) => entry.method === "PATCH");
+  assert.match(uploads[1].url, /\/storage\/v1\/object\/profil-media\/33333333-3333-3333-3333-333333333333\/banner-[0-9a-f-]+\.mp4$/);
+  assert.equal(uploads[1].contentType, "video/mp4");
+  const patch = calls.filter((entry) => entry.method === "PATCH").at(-1);
   assert.equal(JSON.parse(patch.body).banner_kind, "video");
 });
