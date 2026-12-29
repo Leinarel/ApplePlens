@@ -32,20 +32,52 @@ export async function viewSearch(ctx, route) {
     loop: true,
     playsinline: true,
     preload: "metadata",
-    controlslist: "nodownload noplaybackrate",
-    disablepictureinpicture: true,
-    disableremoteplayback: true,
     "aria-label": "Video inspirasi",
   });
-  video.src = videoUrl;
   video.muted = true;
   video.volume = 0;
-  video.addEventListener("contextmenu", (event) => event.preventDefault());
+  const timestamp = (seconds) => {
+    if (!Number.isFinite(seconds)) return "0:00";
+    const minutes = Math.floor(seconds / 60);
+    const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${remainder}`;
+  };
+  const progress = el("input", {
+    class: "search-banner-progress",
+    type: "range",
+    min: "0",
+    max: "1000",
+    step: "1",
+    value: "0",
+    "aria-label": "Posisi video",
+  });
+  const time = el("span", { class: "search-banner-time", text: "0:00 / 0:00" });
+  let seeking = false;
+  const updateTimeline = () => {
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    time.textContent = `${timestamp(video.currentTime)} / ${timestamp(duration)}`;
+    if (!seeking) progress.value = String(Math.round((video.currentTime / duration) * 1000));
+  };
+  video.addEventListener("loadedmetadata", updateTimeline);
+  video.addEventListener("timeupdate", updateTimeline);
+  progress.addEventListener("pointerdown", () => { seeking = true; });
+  progress.addEventListener("pointerup", () => { seeking = false; });
+  progress.addEventListener("input", () => {
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = video.duration * (Number(progress.value) / 1000);
+      updateTimeline();
+    }
+  });
+  progress.addEventListener("change", () => { seeking = false; });
+  video.src = videoUrl;
   const banner = el(
     "section",
     { class: "search-banner", "aria-label": "Video inspirasi" },
     video,
+    el("div", { class: "search-banner-timeline" }, time, progress),
   );
+  banner.addEventListener("contextmenu", (event) => event.preventDefault());
   let seq = 0;
   let timer = 0;
 
