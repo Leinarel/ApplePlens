@@ -25,8 +25,10 @@ Pint adalah aplikasi inspirasi visual bergaya Pinterest dengan tampilan hitam da
     js/api.js                  pemilih mode: Supabase, atau demo di browser
     js/backend-supabase.js     akun, basis data, dan penyimpanan lewat REST Supabase
     js/config.js               URL dan kunci publik Supabase, serta batas unggah
-    js/shared/                 aturan validasi dan logika bisnis yang dipakai bersama
-    js/views/                  layar aplikasi
+    js/ui.js, js/widgets.js    utilitas tampilan dan komponen bersama
+    js/shared/api.js           router API untuk demo dan Supabase
+    js/shared/                 aturan, logika bisnis, kriptografi, dan penyimpanan demo
+    js/views/                  layar aplikasi dan formulir
     sql/schema.sql             tabel, RLS, bucket penyimpanan, dan fungsi Supabase
     tests/core.test.js         pengujian otomatis
     package.json               skrip npm start dan npm test
