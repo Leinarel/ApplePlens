@@ -36,12 +36,6 @@ export async function viewSearch(ctx, route) {
   });
   video.muted = true;
   video.volume = 0;
-  const timestamp = (seconds) => {
-    if (!Number.isFinite(seconds)) return "0:00";
-    const minutes = Math.floor(seconds / 60);
-    const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
-    return `${minutes}:${remainder}`;
-  };
   const progress = el("input", {
     class: "search-banner-progress",
     type: "range",
@@ -51,12 +45,10 @@ export async function viewSearch(ctx, route) {
     value: "0",
     "aria-label": "Posisi video",
   });
-  const time = el("span", { class: "search-banner-time", text: "0:00 / 0:00" });
   let seeking = false;
   const updateTimeline = () => {
     const duration = video.duration;
     if (!Number.isFinite(duration) || duration <= 0) return;
-    time.textContent = `${timestamp(video.currentTime)} / ${timestamp(duration)}`;
     if (!seeking) progress.value = String(Math.round((video.currentTime / duration) * 1000));
   };
   video.addEventListener("loadedmetadata", updateTimeline);
@@ -75,7 +67,7 @@ export async function viewSearch(ctx, route) {
     "section",
     { class: "search-banner", "aria-label": "Video inspirasi" },
     video,
-    el("div", { class: "search-banner-timeline" }, time, progress),
+    el("div", { class: "search-banner-timeline" }, progress),
   );
   banner.addEventListener("contextmenu", (event) => event.preventDefault());
   let seq = 0;
