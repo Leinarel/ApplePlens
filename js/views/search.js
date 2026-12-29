@@ -34,6 +34,7 @@ export async function viewSearch(ctx, route) {
     preload: "metadata",
     "aria-label": "Video inspirasi",
   });
+  video.controls = false;
   video.muted = true;
   video.volume = 0;
   video.src = videoUrl;

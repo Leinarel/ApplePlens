@@ -1393,6 +1393,14 @@ a.board {
   user-select: none;
 }
 
+.search-banner video::-webkit-media-controls,
+.search-banner video::-webkit-media-controls-enclosure,
+.search-banner video::-webkit-media-controls-panel,
+.search-banner video::-webkit-media-controls-timeline {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 .chips.recent {
   padding-top: 0;
 }
