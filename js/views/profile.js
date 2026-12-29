@@ -5,19 +5,10 @@ import { profileFormBody } from "./account-sheets.js";
 
 let tab = "dibuat";
 
-export function profileWithCachedMedia(user, cachedUser) {
-  return {
-    ...user,
-    avatar_url: cachedUser?.avatar_url || user.avatar_url || null,
-    avatar_kind: cachedUser?.avatar_url ? cachedUser.avatar_kind || null : user.avatar_kind || null,
-    banner_url: cachedUser?.banner_url || user.banner_url || null,
-    banner_kind: cachedUser?.banner_url ? cachedUser.banner_kind || null : user.banner_kind || null,
-  };
-}
-
 export async function viewProfile(ctx) {
-  const [{ user }, mine, saved] = await Promise.all([api.call("GET", "/me"), api.call("GET", "/me/pins"), api.call("GET", "/saved")]);
-  const profileUser = profileWithCachedMedia(user, ctx.user);
+  const user = ctx.user;
+  const profileUser = user;
+  const [mine, saved] = await Promise.all([api.call("GET", "/me/pins"), api.call("GET", "/saved")]);
   const share = el("button", { class: "icon-btn", type: "button", "aria-label": "Salin tautan profil" }, icon("share"));
   share.addEventListener("click", async () => {
     try {

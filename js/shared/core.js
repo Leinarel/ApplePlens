@@ -258,7 +258,14 @@ function pinCard(pin, author) {
     image_url: pin.image_url,
     aspect_ratio: pin.aspect_ratio,
     created_at: pin.created_at,
-    author: author ? { username: author.username, name: author.name, avatar_url: author.avatar_url || null } : null,
+    author: author
+      ? {
+          username: author.username,
+          name: author.name,
+          avatar_url: author.avatar_url || null,
+          avatar_kind: author.avatar_kind || null,
+        }
+      : null,
   };
 }
 
@@ -274,12 +281,17 @@ async function pinById(ctx, id) {
   return row || null;
 }
 
-async function visiblePin(ctx, viewerId, pinId) {
+async function visiblePinWithAuthor(ctx, viewerId, pinId) {
   const pin = await pinById(ctx, pinId);
   if (!pin) throw notFound("Pin tidak ditemukan.");
   const authors = await authorsOf(ctx, [pin]);
+  const author = authors.get(pin.user_id);
   if (!canSee(pin, authors, viewerId)) throw notFound("Pin tidak ditemukan.");
-  return pin;
+  return { pin, author };
+}
+
+async function visiblePin(ctx, viewerId, pinId) {
+  return (await visiblePinWithAuthor(ctx, viewerId, pinId)).pin;
 }
 
 function parseCategory(value) {
@@ -400,16 +412,17 @@ export async function listMyPins(ctx, userId) {
 }
 
 export async function getPin(ctx, viewerId, pinId) {
-  const pin = await visiblePin(ctx, viewerId, pinId);
-  const authors = await authorsOf(ctx, [pin]);
-  const likes = await ctx.db.select("likes", { where: { pin_id: pin.id } });
-  const boards = await ctx.db.select("boards", { where: { user_id: viewerId } });
+  const { pin, author } = await visiblePinWithAuthor(ctx, viewerId, pinId);
+  const [likes, boards] = await Promise.all([
+    ctx.db.select("likes", { where: { pin_id: pin.id } }),
+    ctx.db.select("boards", { where: { user_id: viewerId } }),
+  ]);
   const links = boards.length
     ? await ctx.db.select("board_pins", { where: { pin_id: pin.id }, inWhere: { board_id: boards.map((board) => board.id) } })
     : [];
   return {
     pin: {
-      ...pinCard(pin, authors.get(pin.user_id)),
+      ...pinCard(pin, author),
       description: pin.description,
       link: pin.link,
       is_mine: pin.user_id === viewerId,

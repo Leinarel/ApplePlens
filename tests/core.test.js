@@ -4,7 +4,6 @@ import { createApi } from "../js/shared/api.js";
 import { createMemoryStorage, createMemoryStore } from "../js/shared/store-memory.js";
 import { createSupabaseBackend } from "../js/backend-supabase.js";
 import { limitLabel, mediaMatches, mediaTypesFor, sniffMedia } from "../js/shared/rules.js";
-import { profileWithCachedMedia } from "../js/views/profile.js";
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const DEMO_LIMIT = { maxUploadBytes: 25 * 1024 * 1024, maxUploadLabel: "25 MB" };
@@ -30,24 +29,6 @@ function newApi(config = DEMO_LIMIT) {
 }
 
 const call = (api, method, path, body, token = null) => api.handle({ method, path, body, token, ip: "test" });
-
-test("profil memakai media dari sesi agar sama dengan avatar di bagian lain", () => {
-  const profile = profileWithCachedMedia(
-    { name: "Liya", avatar_url: null, avatar_kind: null, banner_url: null, banner_kind: null },
-    { avatar_url: "foto.png", avatar_kind: "image", banner_url: "banner.mp4", banner_kind: "video" },
-  );
-  assert.equal(profile.avatar_url, "foto.png");
-  assert.equal(profile.avatar_kind, "image");
-  assert.equal(profile.banner_url, "banner.mp4");
-  assert.equal(profile.banner_kind, "video");
-
-  const refreshed = profileWithCachedMedia(
-    { avatar_url: "avatar.png", avatar_kind: "image" },
-    { avatar_url: "avatar.mp4", avatar_kind: "video" },
-  );
-  assert.equal(refreshed.avatar_url, "avatar.mp4");
-  assert.equal(refreshed.avatar_kind, "video");
-});
 
 async function account(api, username) {
   const out = await call(api, "POST", "/auth/register", { name: "Pengguna Uji", username, password: "rahasia123" });
@@ -77,6 +58,33 @@ function fakeFetch(routes) {
   };
   return { fetchImpl, calls };
 }
+
+test("avatar author pin tersedia di feed dan detail untuk foto dan video", async () => {
+  const api = newApi();
+  const owner = await account(api, "pinavatar12");
+  await call(api, "POST", "/me/media/avatar", { mime: "image/png", data: PNG }, owner.token);
+  const created = await call(
+    api,
+    "POST",
+    "/pins",
+    { title: "Pin avatar uji", description: "", category: "Fotografi", link: "", image_base64: PNG, aspect_ratio: 1 },
+    owner.token,
+  );
+  const pinId = created.data.pin.id;
+
+  const feed = await call(api, "GET", "/feed", undefined, owner.token);
+  assert.equal(feed.data.items[0].author.avatar_kind, "image");
+  assert.ok(feed.data.items[0].author.avatar_url);
+
+  const detail = await call(api, "GET", `/pins/${pinId}`, undefined, owner.token);
+  assert.equal(detail.data.pin.author.avatar_kind, "image");
+  assert.ok(detail.data.pin.author.avatar_url);
+
+  await call(api, "POST", "/me/media/avatar", { mime: "video/mp4", data: mp4Base64() }, owner.token);
+  const videoDetail = await call(api, "GET", `/pins/${pinId}`, undefined, owner.token);
+  assert.equal(videoDetail.data.pin.author.avatar_kind, "video");
+  assert.match(videoDetail.data.pin.author.avatar_url, /^data:video\/mp4;base64,/);
+});
 
 test("deteksi media dari isi berkas, bukan dari nama", () => {
   assert.equal(sniffMedia(Buffer.from(PNG, "base64")), "image/png");
